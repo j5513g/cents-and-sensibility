@@ -14,7 +14,7 @@ Student finance site. Six articles, one per topic. Answers come from those artic
 | Contact | none; Instagram link planned (`instagramHref` in `src/site.ts`) |
 | Photo | none |
 | GitHub | https://github.com/j5513g/hackathon-project |
-| Host | Webflow Cloud. One Cloudflare Worker (`src/worker.ts`, `wrangler.jsonc`) serves the site and the API, and redeploys on every push to `main`. Keys (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `GEMINI_API_KEY`) are set as Webflow environment variables. |
+| Host | Webflow Cloud. One Cloudflare Worker (`src/worker.ts`, `wrangler.json`) serves the site and the API, and redeploys on every push to `main`. Keys (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `GEMINI_API_KEY`) are set as Webflow environment variables. |
 | API | plain fetch handlers (`server/api.ts`); the worker reads Supabase over HTTPS (Data API functions in `server/schema.sql`) |
 | Reading level | `standard` on all six. No `simple` variants yet. |
 | Images | original SVGs in `src/components/Art.tsx` (cent coin logo, quill and coins hero, dividers); topic icons in `TopicIcon.tsx` |

@@ -110,7 +110,7 @@ flowchart TD
 | `server/rpc.ts` | Calls the database's read functions: over HTTPS in the worker, directly from local scripts |
 | `server/db.ts`, `schema.sql` | Direct connection (scripts only), tables and read functions |
 | `server/scripts/` | Database setup, ingest, evaluations, page checks |
-| `wrangler.jsonc`, `webflow.json` | Webflow Cloud (Cloudflare Workers) settings |
+| `wrangler.json`, `webflow.json` | Webflow Cloud (Cloudflare Workers) settings |
 
 ## Privacy and limits
 
