@@ -2,7 +2,7 @@
 
 Student finance site. Six articles, one per topic. Answers come from those articles first, then an allowlist. No accounts. Not personal advice.
 
-**Live site:** https://cents-and-sensibility-tgrv.onrender.com/
+**Live site:** https://cents-and-sensibility.webflow.io/
 
 ## Details
 
