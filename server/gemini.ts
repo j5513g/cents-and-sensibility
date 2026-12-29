@@ -1,9 +1,12 @@
-import { setTimeout as sleep } from 'node:timers/promises'
 import { ApiError, GoogleGenAI, type Content, type GenerateContentConfig } from '@google/genai'
 import { config } from './config.ts'
 
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
 let client: GoogleGenAI | undefined
-const TIMEOUT_MS = 15_000
+// The host ends a request after 20 seconds, so all tries share one budget.
+const BUDGET_MS = 17_000
+const TIMEOUT_MS = 8_000
 const RETRY_DELAY_MS = 1500
 
 export function errorStatus(err: unknown) {
@@ -25,12 +28,16 @@ function canFallBack(err: unknown) {
 /** Calls the chat model. If that fails, tries the fallback model, then the first one again. */
 export async function generate(contents: Content[], options: GenerateContentConfig) {
   client ??= new GoogleGenAI({ apiKey: config.geminiApiKey })
-  const call = (model: string) =>
-    client!.models.generateContent({
+  const deadline = Date.now() + BUDGET_MS
+  const call = (model: string) => {
+    const left = deadline - Date.now()
+    if (left < 2000) throw new Error('timeout: no time left for another try')
+    return client!.models.generateContent({
       model,
       contents,
-      config: { temperature: 0.2, ...options, abortSignal: AbortSignal.timeout(TIMEOUT_MS) },
+      config: { temperature: 0.2, ...options, abortSignal: AbortSignal.timeout(Math.min(TIMEOUT_MS, left)) },
     })
+  }
   try {
     return await call(config.chatModel)
   } catch (err) {

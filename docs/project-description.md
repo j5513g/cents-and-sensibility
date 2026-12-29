@@ -1,6 +1,6 @@
 # Cents & Sensibility: project description
 
-**Live site:** https://cents-and-sensibility-tgrv.onrender.com/
+**Live site:** https://cents-and-sensibility.webflow.io/
 **Code:** https://github.com/j5513g/hackathon-project
 
 ## Problem and target users
@@ -26,10 +26,10 @@ Cents & Sensibility is a free website with plain-language answers to students' m
 
 **Stack:**
 - **Site:** React and TypeScript, built with Vite.
-- **API:** Fastify on Node.
-- **Database:** Supabase Postgres with the pgvector extension.
+- **API:** a Cloudflare Worker (plain fetch handlers), hosted on Webflow Cloud.
+- **Database:** Supabase Postgres with the pgvector extension, read over HTTPS through Supabase's Data API.
 - **AI models:** Google Gemini, for embeddings and chat.
-- **Hosting:** one free Render web service runs both the site and the API.
+- **Hosting:** Webflow Cloud serves the site and the API from one worker.
 
 **The assistant uses retrieval-augmented generation (RAG).** It doesn't answer from what the model happens to remember. Instead, it searches a fixed set of trusted text and has Gemini answer only from what it finds:
 

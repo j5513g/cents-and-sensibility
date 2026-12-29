@@ -1,5 +1,6 @@
 import { embedQuery } from './embed.ts'
-import { readQuery, toVector } from './db.ts'
+import { toVector } from './db.ts'
+import { rpc } from './rpc.ts'
 
 export type ChunkHit = {
   slug: string
@@ -20,58 +21,24 @@ export type ArticleHit = {
   snippet: string
 }
 
-// Reciprocal rank fusion of full-text and vector rankings.
-// Full-text ORs the query words, so natural questions still match.
-// The table and key column come from TABLES below, never from input.
-const hybridSql = (table: string, key: string) => `
-with q as (
-  select to_tsquery('english', replace(plainto_tsquery('english', $1)::text, '&', '|')) as tsq
-),
-fts as (
-  select c.id, row_number() over (order by ts_rank_cd(c.fts, q.tsq) desc) as rank
-  from ${table} c, q
-  where c.fts @@ q.tsq
-  order by rank
-  limit $3
-),
-sem as (
-  select c.id, row_number() over (order by c.embedding <=> $2::vector) as rank
-  from ${table} c
-  order by c.embedding <=> $2::vector
-  limit $3
-)
-select c.${key} as slug,
-       c.title,
-       c.content,
-       1 - (c.embedding <=> $2::vector) as similarity,
-       coalesce(1.0 / ($4 + fts.rank), 0) * $5 + coalesce(1.0 / ($4 + sem.rank), 0) * $6 as score
-from fts
-full outer join sem on fts.id = sem.id
-join ${table} c on c.id = coalesce(fts.id, sem.id)
-order by score desc
-limit $3
-`
-
-const TABLES = {
-  articles: hybridSql('chunks', 'article_slug'),
-  /** For library passages, "slug" holds the page URL. */
-  sources: hybridSql('source_chunks', 'source_url'),
-}
-
 const RRF_K = 50
 const FULL_TEXT_WEIGHT = 1
 const SEMANTIC_WEIGHT = 1.5
 const CANDIDATES = 20
 
-async function searchChunks(table: keyof typeof TABLES, query: string, vector: number[]): Promise<ChunkHit[]> {
-  const { rows } = await readQuery(TABLES[table], [
+type ChunkRow = { slug: string; title: string; content: string; similarity: number | string; score: number | string }
+
+// Hybrid search runs in the database (schema.sql): full-text and vector
+// rankings combined by reciprocal rank fusion.
+async function searchChunks(table: 'articles' | 'sources', query: string, vector: number[]): Promise<ChunkHit[]> {
+  const rows = await rpc<ChunkRow[]>(table === 'articles' ? 'search_article_chunks' : 'search_source_chunks', {
     query,
-    toVector(vector),
-    CANDIDATES,
-    RRF_K,
-    FULL_TEXT_WEIGHT,
-    SEMANTIC_WEIGHT,
-  ])
+    embedding: toVector(vector),
+    candidates: CANDIDATES,
+    rrf_k: RRF_K,
+    fts_weight: FULL_TEXT_WEIGHT,
+    sem_weight: SEMANTIC_WEIGHT,
+  })
   return rows.map((r) => ({
     slug: r.slug,
     title: r.title,
@@ -117,7 +84,7 @@ let metaCache: Map<string, { topic: string; summary: string }> | undefined
 
 async function articleMeta() {
   if (!metaCache) {
-    const { rows } = await readQuery('select slug, topic, summary from articles')
+    const rows = await rpc<{ slug: string; topic: string; summary: string }[]>('article_meta')
     metaCache = new Map(rows.map((r) => [r.slug, { topic: r.topic, summary: r.summary }]))
   }
   return metaCache
@@ -125,18 +92,18 @@ async function articleMeta() {
 
 /** Link-only pages whose description matches the question. */
 export async function searchReadingLinks(vector: number[], limit = 2) {
-  const { rows } = await readQuery(
-    'select url, title, 1 - (embedding <=> $1::vector) as similarity from reading_links order by embedding <=> $1::vector limit $2',
-    [toVector(vector), limit],
-  )
-  return rows.map((r) => ({ title: r.title as string, url: r.url as string, similarity: Number(r.similarity) }))
+  const rows = await rpc<{ url: string; title: string; similarity: number | string }[]>('search_reading_links', {
+    embedding: toVector(vector),
+    max_links: limit,
+  })
+  return rows.map((r) => ({ title: r.title, url: r.url, similarity: Number(r.similarity) }))
 }
 
 /** Every passage of one article, in order, for "ask about this article". */
 export async function articleChunks(slug: string): Promise<ChunkHit[]> {
-  const { rows } = await readQuery(
-    'select article_slug as slug, title, content from chunks where article_slug = $1 order by chunk_index',
-    [slug],
-  )
+  const rows = await rpc<{ slug: string; title: string; content: string }[]>('article_chunks', { article: slug })
   return rows.map((r) => ({ slug: r.slug, title: r.title, content: r.content, similarity: 1, score: 1 }))
 }
+
+/** Number of article passages, for the health check. */
+export const chunkCount = () => rpc<number>('chunk_count')

@@ -15,5 +15,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["server", "src/content/parse.ts", "src/content/allowlist.ts", "src/content/knowledge.ts", "src/content/textSearch.ts", "src/content/finance.ts"]
+  "include": ["server", "src/worker.ts", "src/content/parse.ts", "src/content/allowlist.ts", "src/content/knowledge.ts", "src/content/textSearch.ts", "src/content/finance.ts"]
 }

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://cents-and-sensibility-tgrv.onrender.com/sitemap.xml
+Sitemap: https://cents-and-sensibility.webflow.io/sitemap.xml

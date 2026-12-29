@@ -1,6 +1,6 @@
 # Architecture
 
-One Render web service runs everything. Fastify serves the built React site and the API. Supabase holds the searchable text, and Gemini creates embeddings and writes answers. Indexing runs ahead of time from scripts, so the live site never browses the web.
+Webflow Cloud runs everything as one Cloudflare Worker (`src/worker.ts`): it answers `/api/*` and serves the built React site for every other address. The worker reads the database over HTTPS through Supabase's Data API, because Workers can't open a direct Postgres connection with Supabase's certificate. Supabase holds the searchable text, and Gemini creates embeddings and writes answers. Indexing runs ahead of time from scripts, so the live site never browses the web.
 
 ## System overview
 
@@ -16,9 +16,9 @@ flowchart LR
     Chat <--> Store
   end
 
-  subgraph Render["Render web service (server/index.ts)"]
-    Static["Built site<br/>dist/"]
-    API["Fastify API<br/>server/app.ts"]
+  subgraph Webflow["Webflow Cloud worker (src/worker.ts)"]
+    Static["Built site<br/>dist/client"]
+    API["API handlers<br/>server/api.ts"]
     Ask["Answer pipeline<br/>server/ask.ts"]
     Search["Hybrid search<br/>server/search.ts"]
     API -->|"POST /api/ask<br/>15 per minute"| Ask
@@ -27,14 +27,16 @@ flowchart LR
   end
 
   subgraph Supabase["Supabase Postgres + pgvector"]
+    RPC["Data API<br/>read functions (schema.sql)"]
     DB[("articles, chunks<br/>sources, source_chunks<br/>reading_links")]
+    RPC --> DB
   end
 
   Gemini["Google Gemini<br/>embeddings + chat"]
 
   UI -->|"page load"| Static
   Chat -->|"question + mode"| API
-  Search -->|"vector + full-text query"| DB
+  Search -->|"HTTPS: hybrid search function"| RPC
   Search -->|"embed question"| Gemini
   Ask -->|"structured answer request"| Gemini
 ```
@@ -100,16 +102,20 @@ flowchart TD
 | `src/chat/` | Assistant panel, chat state, answer formatting |
 | `src/content/` | Article loading, topics, comparisons, allowlist, local search, calculator math |
 | `src/styles/` | Design tokens, layout, components, motion (light and dark) |
-| `server/app.ts` | Routes: `/api/health`, `/api/search`, `/api/ask`, plus serving the built site |
+| `src/worker.ts` | Webflow Cloud entry: `/api/*` goes to the API, everything else to the built site |
+| `server/api.ts` | Routes: `/api/health`, `/api/search`, `/api/ask`, input checks, per-visitor limit |
 | `server/ask.ts` | Answer pipeline and rules |
 | `server/search.ts` | Hybrid search (vector + full-text, combined ranking) |
 | `server/gemini.ts`, `embed.ts` | Gemini calls, with a backup chat model and retry on rate limits |
-| `server/db.ts`, `schema.sql` | Database connection and tables |
+| `server/rpc.ts` | Calls the database's read functions: over HTTPS in the worker, directly from local scripts |
+| `server/db.ts`, `schema.sql` | Direct connection (scripts only), tables and read functions |
 | `server/scripts/` | Database setup, ingest, evaluations, page checks |
-| `render.yaml` | Render deployment |
+| `wrangler.jsonc`, `webflow.json` | Webflow Cloud (Cloudflare Workers) settings |
 
 ## Privacy and limits
 
 - Questions are never written to server logs, and chat history stays in the student's browser.
-- Keys (`DATABASE_URL`, `GEMINI_API_KEY`) are stored only in `.env` locally and in the Render dashboard.
-- `/api/ask` is limited to 15 requests per minute per visitor, matching Gemini's free tier.
+- Keys are stored only in `.env` locally and as secret environment variables in Webflow. The worker uses `SUPABASE_SECRET_KEY` and `GEMINI_API_KEY`; the scripts use `DATABASE_URL`. None of them reach the browser.
+- The read functions can only be run with the Supabase secret key. The public keys can't call them, and row level security keeps the tables private.
+- `/api/ask` is limited to about 15 requests per minute per visitor, matching Gemini's free tier. The count is kept per worker instance, so it's a soft limit.
+- Webflow Cloud ends a request after 20 seconds, so Gemini retries share a 17-second budget (`server/gemini.ts`).

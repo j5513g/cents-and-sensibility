@@ -1,0 +1,15 @@
+// Cloudflare Workers settings, used by Webflow Cloud and by `npm run dev`.
+// Secrets are not set here: add them in Webflow (Environment variables) and,
+// for local dev, in .env.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cents-and-sensibility",
+  "main": "./src/worker.ts",
+  "compatibility_date": "2025-04-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    // Page addresses like /topics are handled by React in the browser.
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  }
+}

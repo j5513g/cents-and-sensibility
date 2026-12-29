@@ -1,5 +1,6 @@
-// Empty in dev (Vite proxies /api). Set VITE_API_URL when the API is on another host.
-const API_URL = import.meta.env.VITE_API_URL ?? ''
+// The API is served by the same worker as the site (src/worker.ts). BASE_URL is
+// the Webflow mount path ("/" at the root), so this works under a sub-path too.
+const API_URL = import.meta.env.BASE_URL.replace(/\/$/, '')
 
 export type Mode = 'answer' | 'tutor'
 export type Turn = { role: 'user' | 'assistant'; text: string }

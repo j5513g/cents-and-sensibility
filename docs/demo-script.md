@@ -1,6 +1,6 @@
 # Demo script (about 3 minutes)
 
-**Before you start:** open the site a minute early (the free host sleeps when idle), clear the chat, and leave about 5 seconds between questions so Gemini's free limit isn't hit.
+**Before you start:** open the site, ask one test question, then clear the chat. During the demo, leave about 5 seconds between questions so Gemini's free limit isn't hit.
 
 ## The problem
 

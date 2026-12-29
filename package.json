@@ -1,5 +1,5 @@
 {
-  "name": "money-questions",
+  "name": "cents-and-sensibility",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -8,23 +8,17 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "api": "node --env-file-if-exists=.env --watch server/index.ts",
     "db:setup": "node --env-file-if-exists=.env server/scripts/setup-db.ts",
     "ingest": "node --env-file-if-exists=.env server/scripts/ingest.ts",
     "eval:search": "node --env-file-if-exists=.env server/scripts/eval-search.ts",
     "check:pages": "node server/scripts/check-pages.ts",
     "eval:ask": "node --env-file-if-exists=.env server/scripts/eval-ask.ts",
     "test": "node --test \"server/**/*.test.ts\"",
-    "start": "node server/index.ts",
     "ingest:sources": "node --env-file-if-exists=.env server/scripts/ingest-sources.ts"
   },
   "dependencies": {
-    "@fastify/cors": "^11.4.3",
-    "@fastify/rate-limit": "^11.3.1",
-    "@fastify/static": "^11.0.0",
     "@google/genai": "^3.12.0",
     "@mozilla/readability": "^0.6.0",
-    "fastify": "^5.12.10",
     "linkedom": "^0.18.15",
     "marked": "^18.4.2",
     "pg": "^8.23.1",
@@ -35,6 +29,7 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.4",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.3",
@@ -43,7 +38,8 @@
     "oxlint": "^1.97.0",
     "puppeteer-core": "^26.3.0",
     "typescript": "~7.0.2",
-    "vite": "^8.4.3"
+    "vite": "^8.4.3",
+    "wrangler": "^4.177.0"
   },
   "engines": {
     "node": ">=24"
