@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cents-and-sensibility-tgrv.onrender.com/sitemap.xml
