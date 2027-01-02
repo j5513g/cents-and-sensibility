@@ -59,6 +59,7 @@ Style: `content/style-guide.md`. Source of truth: the six pages under the Notion
 | `npm run eval:search` | 18 questions: does search find the right article? |
 | `npm run eval:ask -- articles` | The same 18 through the assistant: does it cite the right article? |
 | `npm run eval:ask` | Outside sources, refusals and off-topic questions |
+| `npm run eval:ask -- long` | 12 long, chatty questions as students type them (`-- long-rewrite` runs them through the Rewrite button first) |
 | `npm run check:pages` | Are the library's pages still online? |
 | `npm test` | Allowlist and citation checks |
 | `npm run build` + `npm run preview` | Build and run the production version locally |

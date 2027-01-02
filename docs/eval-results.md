@@ -13,6 +13,21 @@ Chat model `gemini-3.5-flash-lite` (backup `gemini-3.1-flash-lite`), embeddings 
 | Link-only pages shown when they fit, and not when off topic (Pell Grants, FAFSA, dog poem) | 3 / 3 |
 | Pages in light and dark, desktop and mobile: contrast, sideways scroll, errors | 52 / 52 (before the library change) |
 
+## Long questions and the Rewrite button (January 1, 2027)
+
+| Check | Result |
+| --- | --- |
+| Long, chatty questions as students type them (`npm run eval:ask -- long`) | 12 / 12 |
+| The same after the Rewrite button (`-- long-rewrite`) | 12 / 12 |
+| Original questions after these changes | 19 / 19 and 18 / 18 |
+
+A student reported "I'm a high school student so I don't have any rent or loans... how should I go about creating my budget?" getting no answer. Search matched the budget article well (0.72), and the failure couldn't be reproduced in 17 tries, so it was Gemini occasionally declining. Changes:
+
+- **Rewrite button** in the chat: Gemini turns the message into one clear question, keeping details about the student's situation. It goes back in the box for the student to edit or undo; nothing is sent until they press Ask. On the test set it kept the meaning every time, didn't soften the stock-picking request, and left the off-topic message unchanged.
+- **Borderline matches:** when no article passage reaches 0.58, the two closest down to 0.50 still go to Gemini, which must cite them or say it can't answer.
+- **Personal situation isn't personal advice:** the prompt now says that describing your own situation while asking how something works gets an answer.
+- **Library answers:** while testing, "What is a Roth IRA?" started getting no answer 5 times in 6. When the library clearly wins, Gemini was also given article passages that only mention IRAs in passing, and declined. Those passages are now left out in that case (5 / 5 after the fix).
+
 ## Do the citations match?
 
 The 18 article answers were read against the articles, by Claude rather than a person, and the cited article supports each one. Answers can vary between runs, so spot-check before relying on one.

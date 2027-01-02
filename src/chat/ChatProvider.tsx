@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { askApi, BusyError, type Mode, type Turn } from '../api.ts'
+import { askApi, BusyError, rewriteApi, type Mode, type Turn } from '../api.ts'
 import { ChatContext, type Message } from './context.ts'
 
 // Chat history lives only in this browser. The server never stores it.
@@ -79,6 +79,10 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  function rewrite(question: string) {
+    return rewriteApi({ question, history: messages.slice(-MAX_HISTORY).map(toTurn) })
+  }
+
   function clear() {
     request.current?.abort()
     request.current = null
@@ -88,7 +92,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <ChatContext value={{ messages, mode, setMode, pending, error, send, clear, panelOpen, setPanelOpen }}>
+    <ChatContext value={{ messages, mode, setMode, pending, error, send, rewrite, clear, panelOpen, setPanelOpen }}>
       {children}
     </ChatContext>
   )

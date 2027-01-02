@@ -103,8 +103,9 @@ flowchart TD
 | `src/content/` | Article loading, topics, comparisons, allowlist, local search, calculator math |
 | `src/styles/` | Design tokens, layout, components, motion (light and dark) |
 | `src/worker.ts` | Webflow Cloud entry: `/api/*` goes to the API, everything else to the built site |
-| `server/api.ts` | Routes: `/api/health`, `/api/search`, `/api/ask`, input checks, per-visitor limit |
+| `server/api.ts` | Routes: `/api/health`, `/api/search`, `/api/ask`, `/api/rewrite`, input checks, per-visitor limit |
 | `server/ask.ts` | Answer pipeline and rules |
+| `server/rewrite.ts` | The Rewrite button: turns a long question into a clear one for the student to check |
 | `server/search.ts` | Hybrid search (vector + full-text, combined ranking) |
 | `server/gemini.ts`, `embed.ts` | Gemini calls, with a backup chat model and retry on rate limits |
 | `server/rpc.ts` | Calls the database's read functions: over HTTPS in the worker, directly from local scripts |
@@ -117,5 +118,5 @@ flowchart TD
 - Questions are never written to server logs, and chat history stays in the student's browser.
 - Keys are stored only in `.env` locally and as secret environment variables in Webflow. The worker uses `SUPABASE_SECRET_KEY` and `GEMINI_API_KEY`; the scripts use `DATABASE_URL`. None of them reach the browser.
 - The read functions can only be run with the Supabase secret key. The public keys can't call them, and row level security keeps the tables private.
-- `/api/ask` is limited to about 15 requests per minute per visitor, matching Gemini's free tier. The count is kept per worker instance, so it's a soft limit.
+- `/api/ask` and `/api/rewrite` share a limit of about 15 requests per minute per visitor, matching Gemini's free tier. The count is kept per worker instance, so it's a soft limit.
 - Webflow Cloud ends a request after 20 seconds, so Gemini retries share a 17-second budget (`server/gemini.ts`).

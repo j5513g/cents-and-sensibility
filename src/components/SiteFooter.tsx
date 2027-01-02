@@ -13,7 +13,7 @@ export function SiteFooter() {
           <section className="footer-cta" aria-labelledby="footer-cta-title">
             <h2 id="footer-cta-title">Still have a money question?</h2>
             <p>Ask it in your own words. Answers come from our articles and official sources, with citations.</p>
-            <button type="button" className="button" onClick={() => setPanelOpen(true)}>
+            <button type="button" className="button button-accent" onClick={() => setPanelOpen(true)}>
               Ask a question <span className="arrow" aria-hidden="true">→</span>
             </button>
           </section>

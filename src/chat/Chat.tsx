@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
-import type { AskReply, Mode } from '../api.ts'
+import { BusyError, type AskReply, type Mode } from '../api.ts'
 import { articleBySlug } from '../content/articles.ts'
 import { AnswerText, CitationLink } from './AnswerText.tsx'
 import { useChat } from './context.ts'
@@ -14,8 +14,11 @@ const examples = ['How do I start a budget?', 'Avalanche or snowball for paying 
 const articleExamples = ['Give me the key points of this article', 'Explain the hardest term in this article']
 
 export function Chat({ articleSlug }: { articleSlug?: string }) {
-  const { messages, mode, setMode, pending, error, send, clear } = useChat()
+  const { messages, mode, setMode, pending, error, send, rewrite, clear } = useChat()
   const [draft, setDraft] = useState('')
+  const [rewriting, setRewriting] = useState(false)
+  /** What the student typed before Rewrite, for Undo, plus a short status line. */
+  const [rewriteNote, setRewriteNote] = useState<{ text: string; original?: string } | null>(null)
   const log = useRef<HTMLDivElement>(null)
   const article = articleBySlug(articleSlug)
 
@@ -28,9 +31,37 @@ export function Chat({ articleSlug }: { articleSlug?: string }) {
 
   async function submit(question: string) {
     const q = question.trim()
-    if (!q || pending) return
+    if (!q || pending || rewriting) return
     setDraft('')
+    setRewriteNote(null)
     if (!(await send(q, article?.slug))) setDraft((current) => current || q)
+  }
+
+  async function onRewrite() {
+    const q = draft.trim()
+    if (!q || rewriting || pending) return
+    setRewriting(true)
+    setRewriteNote(null)
+    try {
+      const result = await rewrite(q)
+      if (result.changed) {
+        setDraft(result.question)
+        setRewriteNote({ text: 'Rewritten for clearer results. Edit it if anything’s off, then press Ask.', original: draft })
+      } else {
+        setRewriteNote({ text: 'Your question is already clear. Press Ask.' })
+      }
+    } catch (err) {
+      setRewriteNote({
+        text: err instanceof BusyError ? 'Rewrite is busy right now. You can still press Ask.' : 'Couldn’t rewrite it. You can still press Ask.',
+      })
+    } finally {
+      setRewriting(false)
+    }
+  }
+
+  function undoRewrite() {
+    if (rewriteNote?.original !== undefined) setDraft(rewriteNote.original)
+    setRewriteNote(null)
   }
 
   function onSubmit(event: FormEvent) {
@@ -116,16 +147,53 @@ export function Chat({ articleSlug }: { articleSlug?: string }) {
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={onKeyDown}
+          aria-describedby={rewriteNote ? 'rewrite-note' : undefined}
+          readOnly={rewriting}
         />
-        <button type="submit" className="button" disabled={pending || !draft.trim()}>
-          Ask
-        </button>
+        <div className="chat-actions">
+          <button
+            type="button"
+            className="button button-secondary button-small"
+            onClick={() => void onRewrite()}
+            disabled={rewriting || pending || !draft.trim()}
+            title="Turns a long or messy question into a clear one. You can check it before asking."
+          >
+            <SparkIcon />
+            {rewriting ? 'Rewriting…' : 'Rewrite'}
+          </button>
+          <button type="submit" className="button" disabled={pending || rewriting || !draft.trim()}>
+            Ask <span className="arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
       </form>
+      <p id="rewrite-note" className="meta rewrite-note" aria-live="polite">
+        {rewriteNote && (
+          <>
+            {rewriteNote.text}{' '}
+            {rewriteNote.original !== undefined && (
+              <button type="button" className="link-button" onClick={undoRewrite}>
+                Undo
+              </button>
+            )}
+          </>
+        )}
+      </p>
       <p className="meta chat-note">
         Questions are sent to Google Gemini. Don’t share account numbers, passwords or your Social Security number. Your
         chat is saved only in this browser.
       </p>
     </div>
+  )
+}
+
+function SparkIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path
+        d="M8 1.5l1.4 3.6 3.6 1.4-3.6 1.4L8 11.5 6.6 7.9 3 6.5l3.6-1.4L8 1.5zM12.5 10.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6.6-1.4z"
+        fill="currentColor"
+      />
+    </svg>
   )
 }
 

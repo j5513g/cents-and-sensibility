@@ -9,6 +9,12 @@ import { topicByName } from '../content/topics.ts'
 import { site } from '../site.ts'
 import { NotFoundPage } from './NotFoundPage.tsx'
 
+/** "consumerfinance.gov and irs.gov" from an article's source links. */
+function siteList(sources: { url: string }[]) {
+  const sites = [...new Set(sources.map((s) => new URL(s.url).hostname.replace(/^www\./, '')))]
+  return sites.length > 1 ? `${sites.slice(0, -1).join(', ')} and ${sites.at(-1)}` : sites[0]
+}
+
 export function ArticlePage() {
   const article = articleBySlug(useParams().slug)
   const { setPanelOpen } = useChat()
@@ -32,8 +38,12 @@ export function ArticlePage() {
         <Link to={`/topics?topic=${topic?.id ?? ''}`}>{article.topic}</Link>
       </p>
       <h1>{article.title}</h1>
-      <p className="meta">
-        {article.readingMinutes} min read
+      <p className="meta article-byline">
+        <span>By Jia</span>
+        <span aria-hidden="true">·</span>
+        <span>{article.readingMinutes} min read</span>
+        <span aria-hidden="true">·</span>
+        <a href="#sources-title">Cites {siteList(article.sources)}</a>
       </p>
       <p className="lede">{article.summary}</p>
 

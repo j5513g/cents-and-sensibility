@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { HeroArt } from '../components/Art.tsx'
+import { HeroAnswer } from '../components/HeroAnswer.tsx'
+import { Promise } from '../components/Promise.tsx'
 import { Calculators } from '../components/Calculators.tsx'
 import { SearchForm } from '../components/SearchForm.tsx'
 import { TopicIcon } from '../components/TopicIcon.tsx'
@@ -39,13 +40,12 @@ export function HomePage() {
             </p>
           </div>
         </div>
-        <figure className="hero-figure" data-reveal style={stagger(2)}>
-          <div className="ledger">
-            <HeroArt />
-            <figcaption className="meta">Every cent, sensibly explained.</figcaption>
-          </div>
-        </figure>
+        <div className="hero-figure" data-reveal style={stagger(2)}>
+          <HeroAnswer />
+        </div>
       </section>
+
+      <Promise />
 
       <section aria-labelledby="topics-title">
         <div className="section-head" data-reveal>

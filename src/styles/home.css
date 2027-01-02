@@ -1,4 +1,4 @@
-/* ---------- Hero: off-center, the art sits lower in a ledger frame ---------- */
+/* ---------- Hero: headline left, a real example answer offset to the right ---------- */
 
 .hero {
   align-items: center;
@@ -22,56 +22,81 @@
   color: var(--ink);
 }
 
-.hero-figure {
-  margin: 0;
-}
-
-.ledger {
-  position: relative;
-  padding: var(--space-6) var(--space-5) var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background:
-    repeating-linear-gradient(to bottom, transparent 0 27px, var(--line) 27px 28px),
-    var(--surface);
-  transform: rotate(1.5deg);
-}
-
-.ledger::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 var(--space-6);
-  width: 1px;
-  background: color-mix(in srgb, #c0504d 45%, transparent);
-}
-
-.hero-art {
-  width: 100%;
-  overflow: visible;
-}
-
-.ledger figcaption {
-  margin-top: var(--space-3);
-  font-family: var(--font-display);
-  font-style: italic;
-  text-align: right;
-}
-
 @media (min-width: 52rem) {
   .hero-copy {
     grid-column: 1 / span 7;
   }
   .hero-figure {
-    grid-column: 9 / span 4;
-    margin-top: var(--space-9);
+    grid-column: 8 / span 5;
+    margin-top: var(--space-8);
   }
 }
 
-@media (max-width: 51.99rem) {
-  .hero-figure {
-    max-width: 22rem;
-    justify-self: center;
-  }
+/* ---------- Example answer card ---------- */
+
+.hero-answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  box-shadow: var(--shadow);
+}
+
+.hero-answer-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.hero-answer-label .kicker,
+.hero-answer-label .badge {
+  margin: 0;
+}
+
+.hero-answer .msg-user {
+  align-self: flex-end;
+}
+
+.hero-answer-text {
+  margin: 0;
+}
+
+.hero-answer .reply-card {
+  margin: 0;
+}
+
+.hero-answer .button {
+  align-self: flex-start;
+}
+
+/* ---------- Promise ---------- */
+
+.promise-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: var(--space-5) var(--space-6);
+  margin: 0;
+  padding: var(--space-6) 0 0;
+  list-style: none;
+  border-top: 1px solid var(--line-strong);
+}
+
+.promise-grid h3 {
+  margin: var(--space-3) 0 var(--space-2);
+}
+
+.promise-grid p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.promise-icon {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* ---------- Section heads ---------- */

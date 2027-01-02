@@ -1,11 +1,14 @@
 // Runs the assistant on fixed questions and checks what kind of reply each gets.
 // npm run eval:ask -- outside    only one kind
 // npm run eval:ask -- articles   the 18 search questions; each must cite the expected article
+// npm run eval:ask -- long       long, chatty questions as students type them
+// npm run eval:ask -- long-rewrite   the same, after the Rewrite button
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { isAllowedUrl } from '../../src/content/allowlist.ts'
 import { ask, type AskInput } from '../ask.ts'
 import { requireConfig } from '../config.ts'
+import { rewrite } from '../rewrite.ts'
 import { closePool } from '../db.ts'
 
 /** link: part of the further-reading URL expected; '' means no links should show. */
@@ -23,7 +26,9 @@ const cases: Case[] =
         kind: 'site',
         article: c.expected,
       }))
-    : readCases('ask-questions.json').filter((c: Case) => !only || c.kind === only)
+    : only === 'long' || only === 'long-rewrite'
+      ? readCases('long-questions.json')
+      : readCases('ask-questions.json').filter((c: Case) => !only || c.kind === only)
 const lines: string[] = []
 let passed = 0
 let next = 0
@@ -35,6 +40,12 @@ async function worker() {
     if (i > 0) await new Promise((r) => setTimeout(r, GAP_MS))
     const started = Date.now()
     try {
+      if (only === 'long-rewrite') {
+        const rewritten = await rewrite(input)
+        lines[i] = `  rewritten: ${rewritten.question}\n`
+        input.question = rewritten.question
+        await new Promise((r) => setTimeout(r, GAP_MS))
+      }
       const r = await ask(input)
       const ok =
         r.kind === kind &&
@@ -44,7 +55,7 @@ async function worker() {
         (input.mode !== 'tutor' || r.text.includes('Your turn:')) &&
         r.disclaimer.length > 0
       if (ok) passed++
-      lines[i] = `${ok ? 'ok  ' : 'FAIL'} [${r.kind}] ${input.question} (${Date.now() - started} ms)\n${r.text}\n  sources: ${r.citations.map((c) => c.url).join(', ')}\n  learn more: ${r.furtherReading.map((l) => l.url).join(', ')}\n`
+      lines[i] = `${lines[i] ?? ''}${ok ? 'ok  ' : 'FAIL'} [${r.kind}] ${input.question} (${Date.now() - started} ms)\n${r.text}\n  sources: ${r.citations.map((c) => c.url).join(', ')}\n  learn more: ${r.furtherReading.map((l) => l.url).join(', ')}\n`
     } catch (err) {
       lines[i] = `FAIL [error] ${input.question}: ${String((err as Error).message).slice(0, 200)}\n`
     }

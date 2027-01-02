@@ -11,6 +11,8 @@ export type ChatState = {
   error: string
   /** Resolves to false if the question wasn't answered, so the input can restore it. */
   send: (question: string, articleSlug?: string) => Promise<boolean>
+  /** A clearer version of a question, using the conversation so far. */
+  rewrite: (question: string) => Promise<{ question: string; changed: boolean }>
   clear: () => void
   panelOpen: boolean
   setPanelOpen: (open: boolean) => void

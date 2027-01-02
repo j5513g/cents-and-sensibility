@@ -24,9 +24,6 @@
     opacity: 1;
     transform: none;
   }
-  .ledger {
-    transform: none;
-  }
   .marquee-track {
     width: auto;
   }

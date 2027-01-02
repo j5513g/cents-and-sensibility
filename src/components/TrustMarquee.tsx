@@ -1,11 +1,15 @@
 import { Link } from 'react-router-dom'
 
+// Agencies whose pages the articles and the assistant's library cite.
 const items = [
-  'Every article cites a .gov source',
-  'Outside answers use only official sources',
-  'Written for students',
-  'No accounts',
-  'General info, not personal advice',
+  'Sources include the IRS',
+  'Consumer Financial Protection Bureau',
+  'Federal Trade Commission',
+  'Investor.gov (SEC)',
+  'Federal Student Aid',
+  'FDIC',
+  'U.S. Department of Labor',
+  'No ads or sponsors',
 ]
 
 // One group is repeated so the track is wider than any screen, then the

@@ -17,6 +17,18 @@ export type AskReply = {
 
 export class BusyError extends Error {}
 
+/** The Rewrite button: a clearer version of the question, for the student to check. */
+export async function rewriteApi(body: { question: string; history: Turn[] }): Promise<{ question: string; changed: boolean }> {
+  const res = await fetch(`${API_URL}/api/rewrite`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  if (res.status === 429 || res.status === 503) throw new BusyError()
+  if (!res.ok) throw new Error(`rewrite failed: ${res.status}`)
+  return res.json()
+}
+
 export async function askApi(
   body: { question: string; mode: Mode; articleSlug?: string; history: Turn[] },
   signal?: AbortSignal,

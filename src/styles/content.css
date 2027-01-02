@@ -87,6 +87,16 @@
 
 /* ---------- Article page ---------- */
 
+.article-byline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+
+.article-byline a {
+  color: inherit;
+}
+
 .prose {
   margin: var(--space-7) 0;
   font-size: 1.0625rem;

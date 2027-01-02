@@ -3,6 +3,7 @@
 import { ask, type AskInput } from './ask.ts'
 import { missingConfig } from './config.ts'
 import { isBusy } from './gemini.ts'
+import { rewrite, type RewriteInput } from './rewrite.ts'
 import { chunkCount, hybridSearch } from './search.ts'
 
 const json = (body: unknown, status = 200) => Response.json(body, { status })
@@ -37,23 +38,31 @@ function parseSearch(body: unknown) {
   return { query: body.query.trim(), limit: limit as number }
 }
 
-function parseAsk(body: unknown): AskInput | undefined {
-  if (!isObject(body) || !isText(body.question, 1000)) return undefined
-  const mode = body.mode ?? 'answer'
-  if (mode !== 'answer' && mode !== 'tutor') return undefined
-  if (body.articleSlug !== undefined && !isText(body.articleSlug, 100)) return undefined
-  const history = body.history ?? []
+function parseHistory(value: unknown) {
+  const history = value ?? []
   if (!Array.isArray(history) || history.length > 8) return undefined
   for (const turn of history) {
     if (!isObject(turn) || (turn.role !== 'user' && turn.role !== 'assistant')) return undefined
     if (typeof turn.text !== 'string' || turn.text.length > 4000) return undefined
   }
-  return {
-    question: body.question.trim(),
-    mode,
-    articleSlug: body.articleSlug as string | undefined,
-    history: history.map((t) => ({ role: t.role, text: t.text })),
-  } as AskInput
+  return history.map((t) => ({ role: t.role, text: t.text })) as AskInput['history']
+}
+
+function parseRewrite(body: unknown): RewriteInput | undefined {
+  if (!isObject(body) || !isText(body.question, 1000)) return undefined
+  const history = parseHistory(body.history)
+  if (!history) return undefined
+  return { question: body.question.trim(), history }
+}
+
+function parseAsk(body: unknown): AskInput | undefined {
+  if (!isObject(body) || !isText(body.question, 1000)) return undefined
+  const mode = body.mode ?? 'answer'
+  if (mode !== 'answer' && mode !== 'tutor') return undefined
+  if (body.articleSlug !== undefined && !isText(body.articleSlug, 100)) return undefined
+  const history = parseHistory(body.history)
+  if (!history) return undefined
+  return { question: body.question.trim(), mode, articleSlug: body.articleSlug as string | undefined, history }
 }
 
 async function readJson(request: Request) {
@@ -67,7 +76,8 @@ async function readJson(request: Request) {
 /** Returns a response for /api/* paths, or undefined for anything else. */
 export async function handleApi(request: Request, visitor: string): Promise<Response | undefined> {
   const path = new URL(request.url).pathname.replace(/\/+$/, '')
-  if (!path.endsWith('/api/health') && !path.endsWith('/api/search') && !path.endsWith('/api/ask')) {
+  const routes = ['/api/health', '/api/search', '/api/ask', '/api/rewrite']
+  if (!routes.some((r) => path.endsWith(r))) {
     return path.includes('/api/') ? json({ error: 'Not found' }, 404) : undefined
   }
   const missing = missingConfig()
@@ -97,9 +107,23 @@ export async function handleApi(request: Request, visitor: string): Promise<Resp
     }
   }
 
-  // /api/ask
+  // /api/rewrite and /api/ask each cost one Gemini call, so they share the limit.
   if (rateLimited(visitor)) return json({ error: 'busy' }, 429)
   if (missing.length) return json({ error: `The assistant is not configured (missing ${missing.join(', ')})` }, 503)
+
+  if (path.endsWith('/api/rewrite')) {
+    const input = parseRewrite(await readJson(request))
+    if (!input?.question) return json({ error: 'Bad request' }, 400)
+    try {
+      return json(await rewrite(input))
+    } catch (err) {
+      console.error(err)
+      if (isBusy(err)) return json({ error: 'busy' }, 503)
+      return json({ error: 'Could not rewrite the question' }, 502)
+    }
+  }
+
+  // /api/ask
   const input = parseAsk(await readJson(request))
   if (!input?.question) return json({ error: 'Bad request' }, 400)
   try {
