@@ -7,7 +7,7 @@
 
 .hero h1 em {
   font-style: italic;
-  font-weight: 600;
+  font-weight: 400;
   text-decoration: underline;
   text-decoration-color: var(--accent);
   text-decoration-thickness: 0.09em;
@@ -145,7 +145,7 @@
 
 .topic-name {
   margin-top: var(--space-5);
-  font: 600 var(--step-2) / 1.1 var(--font-display);
+  font: 500 var(--step-2) / 1.1 var(--font-display);
   letter-spacing: -0.02em;
 }
 
@@ -225,14 +225,14 @@
 }
 
 .index-num {
-  font: 600 var(--step-2) / 1 var(--font-display);
+  font: 400 var(--step-2) / 1 var(--font-display);
   color: var(--muted);
 }
 
 .index-title {
   display: block;
   margin-bottom: var(--space-2);
-  font: 600 var(--step-2) / 1.15 var(--font-display);
+  font: 500 var(--step-2) / 1.15 var(--font-display);
   letter-spacing: -0.02em;
 }
 

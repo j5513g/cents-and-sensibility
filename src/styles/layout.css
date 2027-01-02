@@ -28,7 +28,7 @@
   align-items: center;
   gap: var(--space-2);
   color: var(--ink);
-  font: 700 1.3rem / 1 var(--font-display);
+  font: 600 1.3rem / 1 var(--font-display);
   letter-spacing: -0.02em;
   text-decoration: none;
 }
@@ -36,7 +36,7 @@
 .wordmark em {
   color: var(--green);
   font-style: italic;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .nav {
@@ -261,14 +261,14 @@
 
 .footer-lockup {
   margin: 0;
-  font: 700 min(9.5rem, 10.5vw) / 0.9 var(--font-display);
-  letter-spacing: -0.05em;
+  font: 400 min(9.5rem, 10.5vw) / 0.95 var(--font-display);
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 
 .footer-lockup em {
   color: var(--accent);
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .footer-legal {

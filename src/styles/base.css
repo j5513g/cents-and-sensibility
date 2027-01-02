@@ -42,7 +42,8 @@ h2,
 h3 {
   margin: 0 0 var(--space-4);
   font-family: var(--font-display);
-  font-weight: 700;
+  /* Fraunces Regular, as on the Google Fonts specimen. */
+  font-weight: 400;
   letter-spacing: var(--tracking-tight);
   text-wrap: balance;
 }
@@ -54,15 +55,13 @@ h1 {
 
 h2 {
   font-size: var(--step-3);
-  font-weight: 600;
   line-height: 1.1;
 }
 
 h3 {
   font-size: var(--step-1);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.25;
-  letter-spacing: -0.015em;
 }
 
 p {
@@ -71,8 +70,8 @@ p {
 
 .display {
   font-size: var(--step-5);
-  line-height: 0.98;
-  letter-spacing: -0.04em;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
 }
 
 .kicker {
